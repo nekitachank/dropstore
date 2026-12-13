@@ -24,7 +24,6 @@
       --glass-specular: rgba(255, 255, 255, 0.42);
       --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
       --banner-bg: #151519;
-      --banner-accent: rgba(255, 255, 255, 0.06);
       --badge-bg: rgba(10, 10, 11, 0.72);
       --badge-text: #f5f5f7;
       --stock: #22c55e;
@@ -51,7 +50,6 @@
       --glass-specular: rgba(255, 255, 255, 0.98);
       --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
       --banner-bg: #111113;
-      --banner-accent: rgba(255, 255, 255, 0.08);
       --badge-bg: rgba(255, 255, 255, 0.86);
       --badge-text: #111113;
     }
@@ -228,24 +226,67 @@
     .search-input:focus { border-color: var(--border-strong); }
     .search-input::placeholder { color: var(--muted); }
 
-    /* Промо-баннер */
+    /* === ГЛАВНЫЙ БАННЕР С АВТОПРОЛИСТЫВАНИЕМ КРОССОВОК === */
     .promo-banner {
-      margin: 14px 16px 4px;
+      margin: 14px 16px 10px;
       padding: 18px;
+      min-height: 174px;
       border-radius: 18px;
       background: var(--banner-bg);
       color: #f5f5f7;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .promo-banner::before {
-      content: "";
+    .banner-slides {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 92% 15%, var(--banner-accent), transparent 55%);
+      z-index: 0;
+    }
+
+    .banner-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 0.85s ease, transform 3.8s ease-out;
+    }
+
+    .banner-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .banner-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Градиент поверх фото, чтобы текст всегда был чётким */
+    .banner-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        100deg,
+        rgba(10, 10, 12, 0.92) 0%,
+        rgba(10, 10, 12, 0.76) 48%,
+        rgba(10, 10, 12, 0.28) 100%
+      );
       pointer-events: none;
+    }
+
+    .promo-content {
+      position: relative;
+      z-index: 2;
+      max-width: 78%;
     }
 
     .promo-kicker {
@@ -253,8 +294,8 @@
       font-weight: 700;
       letter-spacing: 0.9px;
       text-transform: uppercase;
-      color: #9b9ba8;
-      margin-bottom: 8px;
+      color: #b4b4c2;
+      margin-bottom: 7px;
     }
 
     .promo-title {
@@ -266,11 +307,19 @@
     }
 
     .promo-text {
-      font-size: 12.5px;
-      color: #a1a1ae;
-      line-height: 1.4;
+      font-size: 12px;
+      color: #d0d0dc;
+      line-height: 1.38;
       margin-bottom: 14px;
-      max-width: 92%;
+    }
+
+    .promo-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .promo-btn {
@@ -288,6 +337,95 @@
       transition: transform 0.14s ease, opacity 0.14s ease;
     }
     .promo-btn:active { transform: scale(0.96); opacity: 0.85; }
+
+    .banner-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: rgba(10, 10, 12, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .banner-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+    .banner-dot.active {
+      width: 16px;
+      background: #ffffff;
+    }
+
+    /* === БАННЕР СО СКИДКОЙ ПЕРВЫМ ПОКУПАТЕЛЯМ === */
+    .discount-banner {
+      margin: 0 16px 4px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.25s ease;
+    }
+    .discount-banner:active { transform: scale(0.985); }
+    .discount-banner.applied {
+      border-color: var(--stock);
+    }
+
+    .discount-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .discount-pill {
+      flex: 0 0 auto;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      line-height: 1;
+    }
+
+    .discount-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+
+    .discount-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .discount-action {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+    .discount-banner.applied .discount-action {
+      color: var(--stock);
+    }
 
     /* Категории */
     .categories {
@@ -616,6 +754,17 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .cart-discount-row {
+      display: none;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--stock);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cart-discount-row.show { display: flex; }
+
     .cart-total-note {
       font-size: 11px;
       color: var(--muted);
@@ -685,7 +834,6 @@
       -webkit-user-select: none;
     }
 
-    /* Контейнер позиции капли */
     .nav-indicator {
       position: absolute;
       top: 5px;
@@ -695,11 +843,9 @@
       pointer-events: none;
       z-index: 0;
       will-change: transform;
-      /* По умолчанию на компе: спокойное плавное переключение */
       transition: transform 0.28s cubic-bezier(0.25, 0.85, 0.3, 1);
     }
 
-    /* На телефоне: пружинистая траектория капли */
     @media (hover: none) and (pointer: coarse) {
       .nav-indicator {
         transition: transform 0.48s cubic-bezier(0.24, 1.22, 0.4, 1);
@@ -710,7 +856,6 @@
       transition: none !important;
     }
 
-    /* Сама стеклянная линза / капля */
     .nav-blob {
       width: 100%;
       height: 100%;
@@ -729,7 +874,6 @@
                   background 0.24s ease;
     }
 
-    /* Блик внутри стеклянной капли */
     .nav-blob::before {
       content: "";
       position: absolute;
@@ -740,7 +884,6 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    /* Состояние при удержании/перетаскивании пальцем на телефоне */
     .nav-indicator.dragging .nav-blob {
       background: var(--glass-pill-active);
       border-color: rgba(255, 255, 255, 0.34);
@@ -1025,15 +1168,36 @@
   <!-- Каталог -->
   <section id="view-catalog" class="view active">
     <div class="promo-banner">
-      <div class="promo-kicker">Poizon • StockX • Farfetch</div>
-      <div class="promo-title">Выкупим любую вещь под заказ</div>
-      <div class="promo-text">Только оригинал с проверкой перед отправкой. Средний срок доставки — 10–20 дней.</div>
-      <button class="promo-btn" onclick="switchTab('custom', 2)">
-        Заказать по своей ссылке
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M5 12h14M13 5l7 7-7 7"/>
-        </svg>
-      </button>
+      <div class="banner-slides" id="bannerSlides"></div>
+      <div class="banner-scrim"></div>
+
+      <div class="promo-content">
+        <div class="promo-kicker">Poizon • StockX • Farfetch</div>
+        <div class="promo-title">Выкупим любую вещь под заказ</div>
+        <div class="promo-text">Оригинал с проверкой перед отправкой. Доставка 10–20 дней.</div>
+      </div>
+
+      <div class="promo-footer">
+        <button class="promo-btn" onclick="switchTab('custom', 2)">
+          Заказать по ссылке
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <div class="banner-dots" id="bannerDots"></div>
+      </div>
+    </div>
+
+    <!-- Баннер со скидкой первым покупателям -->
+    <div id="discountBanner" class="discount-banner" onclick="toggleFirstOrderDiscount()">
+      <div class="discount-left">
+        <span class="discount-pill">−1 000 ₽</span>
+        <div>
+          <div class="discount-title">Первым покупателям скидка 1 000 ₽</div>
+          <div class="discount-sub" id="discountSub">Нажмите, чтобы применить к первому заказу</div>
+        </div>
+      </div>
+      <span class="discount-action" id="discountAction">Применить</span>
     </div>
 
     <div id="categories" class="categories"></div>
@@ -1075,6 +1239,10 @@
       <div class="page-heading">Корзина</div>
       <div id="cartItems"></div>
       <div id="cartSummary" class="summary-box" style="display:none; margin-top: 12px;">
+        <div id="cartDiscountRow" class="cart-discount-row">
+          <span>Скидка на первый заказ</span>
+          <span>−1 000 ₽</span>
+        </div>
         <div class="cart-total-row">
           <span>Итого</span>
           <span id="cartTotal">0 ₽</span>
@@ -1166,7 +1334,16 @@
   <script>
     const MANAGER = "nSWAGn";
     const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRLqhE8ZOjyjj4wL_bNYvMNjPTg7cl7bEbV0Ru5fBDISyQJm7ueCmVbpqHd6nrJ-2o3GlHlVSbsEdjz/pub?gid=0&single=true&output=csv";
+    const FIRST_ORDER_DISCOUNT = 1000;
     const TABS = ["catalog", "favorites", "custom", "cart"];
+
+    // Фотки кроссовок для автопролистывания в главном баннере (можно заменить на свои ссылки)
+    const BANNER_SNEAKERS = [
+      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+    ];
 
     const tg = window.Telegram?.WebApp || null;
     if (tg) {
@@ -1190,6 +1367,7 @@
     let favorites = JSON.parse(localStorage.getItem("dropstore_favs") || "[]");
     let theme = localStorage.getItem("dropstore_theme") || "dark";
     let snowEnabled = localStorage.getItem("dropstore_snow") !== "off";
+    let firstDiscountApplied = localStorage.getItem("dropstore_first_disc") === "on";
 
     function haptic(style = "light") {
       try { tg?.HapticFeedback?.impactOccurred(style); } catch (_) {}
@@ -1207,7 +1385,64 @@
       el.textContent = text;
       el.classList.add("show");
       clearTimeout(window._toastT);
-      window._toastT = setTimeout(() => el.classList.remove("show"), 1700);
+      window._toastT = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    // === СЛАЙДЕР КРОССОВОК В БАННЕРЕ ===
+    let bannerIndex = 0;
+    let bannerTimer = null;
+
+    function initBannerSlider() {
+      const slidesWrap = document.getElementById("bannerSlides");
+      const dotsWrap = document.getElementById("bannerDots");
+
+      slidesWrap.innerHTML = BANNER_SNEAKERS.map((url, i) => `
+        <div class="banner-slide ${i === 0 ? "active" : ""}">
+          <img src="${url}" alt="Sneakers" loading="${i === 0 ? "eager" : "lazy"}" onerror="this.style.display='none'" />
+        </div>
+      `).join("");
+
+      dotsWrap.innerHTML = BANNER_SNEAKERS.map((_, i) => `
+        <button class="banner-dot ${i === 0 ? "active" : ""}" onclick="goBannerSlide(${i})" aria-label="Слайд ${i + 1}"></button>
+      `).join("");
+
+      startBannerTimer();
+    }
+
+    function goBannerSlide(idx) {
+      bannerIndex = idx % BANNER_SNEAKERS.length;
+      document.querySelectorAll(".banner-slide").forEach((s, i) => s.classList.toggle("active", i === bannerIndex));
+      document.querySelectorAll(".banner-dot").forEach((d, i) => d.classList.toggle("active", i === bannerIndex));
+      startBannerTimer();
+    }
+
+    function startBannerTimer() {
+      clearInterval(bannerTimer);
+      bannerTimer = setInterval(() => {
+        goBannerSlide((bannerIndex + 1) % BANNER_SNEAKERS.length);
+      }, 3600);
+    }
+
+    // === СКИДКА ПЕРВЫМ ПОКУПАТЕЛЯМ ===
+    function applyDiscountUI() {
+      const banner = document.getElementById("discountBanner");
+      const sub = document.getElementById("discountSub");
+      const action = document.getElementById("discountAction");
+
+      banner.classList.toggle("applied", firstDiscountApplied);
+      sub.textContent = firstDiscountApplied
+        ? "Скидка 1 000 ₽ активирована в корзине"
+        : "Нажмите, чтобы применить к первому заказу";
+      action.textContent = firstDiscountApplied ? "Активна ✓" : "Применить";
+    }
+
+    function toggleFirstOrderDiscount() {
+      firstDiscountApplied = !firstDiscountApplied;
+      localStorage.setItem("dropstore_first_disc", firstDiscountApplied ? "on" : "off");
+      haptic(firstDiscountApplied ? "medium" : "light");
+      applyDiscountUI();
+      renderCart();
+      showToast(firstDiscountApplied ? "Скидка 1 000 ₽ применена" : "Скидка отменена");
     }
 
     // === LIQUID GLASS PHYSICS ДЛЯ ТЕЛЕФОНОВ ===
@@ -1283,14 +1518,13 @@
         const minX = 0;
         const maxX = innerW - tabW;
 
-        // Мягкое резиновое сопротивление по краям, как на iPhone
         let clampedX = rawX;
         if (rawX < minX) clampedX = rawX * 0.22;
         else if (rawX > maxX) clampedX = maxX + (rawX - maxX) * 0.22;
 
         const now = performance.now();
         const dt = Math.max(now - dragState.lastTime, 8);
-        const vx = (touch.clientX - dragState.lastX) / dt; // px/ms
+        const vx = (touch.clientX - dragState.lastX) / dt;
         dragState.lastX = touch.clientX;
         dragState.lastTime = now;
 
@@ -1768,8 +2002,11 @@
       }
 
       summary.style.display = "block";
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartTotal").textContent = formatPrice(total);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const finalTotal = firstDiscountApplied ? Math.max(0, subtotal - FIRST_ORDER_DISCOUNT) : subtotal;
+
+      document.getElementById("cartDiscountRow").classList.toggle("show", firstDiscountApplied);
+      document.getElementById("cartTotal").textContent = formatPrice(finalTotal);
 
       box.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
@@ -1830,12 +2067,16 @@
     function checkout() {
       if (!cart.length) return;
       const comment = document.getElementById("orderComment").value.trim();
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = firstDiscountApplied ? Math.max(0, subtotal - FIRST_ORDER_DISCOUNT) : subtotal;
 
       let msg = "Привет! Хочу оформить заказ в DropStore:\n\n";
       cart.forEach((item, i) => {
         msg += `${i + 1}. ${item.name} (${item.size}) × ${item.qty} — ${formatPrice(item.price * item.qty)}\n`;
       });
+      if (firstDiscountApplied) {
+        msg += `\nСкидка первому покупателю: −${formatPrice(FIRST_ORDER_DISCOUNT)}`;
+      }
       msg += `\nИтого (без учёта доставки): ${formatPrice(total)}`;
       if (comment) msg += `\nКомментарий: ${comment}`;
 
@@ -1851,6 +2092,7 @@
       msg += `Ссылка / модель: ${link || "скину в чате"}\n`;
       if (size) msg += `Размер: ${size}\n`;
       if (note) msg += `Комментарий: ${note}\n`;
+      if (firstDiscountApplied) msg += "Хочу воспользоваться скидкой 1 000 ₽ на первый заказ.\n";
       msg += "\nСколько выйдет с доставкой?";
 
       sendToTelegram(msg);
@@ -1873,6 +2115,8 @@
     initGarland();
     applySnowState();
     initSnow();
+    initBannerSlider();
+    applyDiscountUI();
     initLiquidTouchNav();
     renderCart();
     loadProducts();
