@@ -78,7 +78,8 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    body.modal-open {
+    body.modal-open,
+    body.gate-open {
       overflow: hidden;
       touch-action: none;
     }
@@ -102,6 +103,90 @@
         background: var(--border-strong);
         border-radius: 999px;
       }
+    }
+
+    /* === ЭКРАН РЕГИСТРАЦИИ ПО НОМЕРУ === */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 1;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .auth-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: viewFade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .auth-brand {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin-bottom: 4px;
+    }
+
+    .auth-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .auth-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 14px 15px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .auth-input:focus {
+      border-color: var(--text);
+    }
+
+    .auth-input.error {
+      border-color: var(--heart);
+    }
+
+    .auth-error {
+      font-size: 12px;
+      color: var(--heart);
+      margin-top: 7px;
+      min-height: 16px;
+    }
+
+    .auth-hint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.35;
     }
 
     /* Снег */
@@ -1387,7 +1472,7 @@
       opacity: 0;
       pointer-events: none;
       transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 95;
+      z-index: 110;
       white-space: nowrap;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
@@ -1398,6 +1483,29 @@
   </style>
 </head>
 <body>
+
+  <!-- Экран входа по номеру телефона -->
+  <div id="authGate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="auth-brand">DropStore</div>
+      <div class="auth-sub">Введите номер телефона, чтобы открыть каталог и закрепить скидку на первый заказ</div>
+
+      <label class="field-label" for="authPhoneInput">Номер телефона</label>
+      <input
+        id="authPhoneInput"
+        class="auth-input"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="+7 (999) 000-00-00"
+      />
+      <div id="authError" class="auth-error"></div>
+
+      <button class="primary-btn" style="margin-top: 8px;" onclick="submitAuthPhone()">Подтвердить и войти</button>
+      <button id="authCancelBtn" class="secondary-btn" style="display: none;" onclick="closeAuthGate()">Отмена</button>
+      <div class="auth-hint">Без SMS и кодов — номер нужен только для связи по заказу</div>
+    </div>
+  </div>
 
   <canvas id="snowCanvas"></canvas>
   <div class="garland" id="garland"></div>
@@ -1411,6 +1519,12 @@
         </div>
 
         <div class="header-actions">
+          <button id="profileBtn" class="icon-toggle" onclick="openAuthGate(true)" aria-label="Номер телефона" title="Мой номер">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M5 20a7 7 0 0 1 14 0"/>
+            </svg>
+          </button>
           <button id="snowToggle" class="icon-toggle active" onclick="toggleSnow()" aria-label="Снег">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/>
@@ -1705,6 +1819,76 @@
     let theme = localStorage.getItem("dropstore_theme") || "dark";
     let snowEnabled = localStorage.getItem("dropstore_snow") !== "off";
     let firstDiscountApplied = localStorage.getItem("dropstore_first_disc") === "on";
+    let userPhone = localStorage.getItem("dropstore_phone") || "";
+
+    // === РЕГИСТРАЦИЯ ПО НОМЕРУ ТЕЛЕФОНА ===
+    const authGate = document.getElementById("authGate");
+    const authPhoneInput = document.getElementById("authPhoneInput");
+    const authError = document.getElementById("authError");
+    const authCancelBtn = document.getElementById("authCancelBtn");
+
+    function formatPhoneMask(raw) {
+      let digits = raw.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits[0] === "8") digits = "7" + digits.slice(1);
+      else if (digits[0] === "9") digits = "7" + digits;
+      digits = digits.slice(0, 11);
+
+      let res = "+" + digits[0];
+      if (digits.length > 1) res += " (" + digits.slice(1, 4);
+      if (digits.length >= 4) res += ")";
+      if (digits.length > 4) res += " " + digits.slice(4, 7);
+      if (digits.length > 7) res += "-" + digits.slice(7, 9);
+      if (digits.length > 9) res += "-" + digits.slice(9, 11);
+      return res;
+    }
+
+    function openAuthGate(allowCancel = false) {
+      authPhoneInput.value = userPhone || "";
+      authError.textContent = "";
+      authPhoneInput.classList.remove("error");
+      authCancelBtn.style.display = allowCancel && userPhone ? "block" : "none";
+      authGate.classList.remove("hidden");
+      document.body.classList.add("gate-open");
+      setTimeout(() => authPhoneInput.focus(), 120);
+    }
+
+    function closeAuthGate() {
+      authGate.classList.add("hidden");
+      document.body.classList.remove("gate-open");
+    }
+
+    function submitAuthPhone() {
+      const digits = authPhoneInput.value.replace(/\D/g, "");
+      if (digits.length < 11) {
+        authError.textContent = "Введите корректный номер телефона (11 цифр)";
+        authPhoneInput.classList.add("error");
+        haptic("light");
+        return;
+      }
+
+      userPhone = formatPhoneMask(digits);
+      localStorage.setItem("dropstore_phone", userPhone);
+      haptic("medium");
+      closeAuthGate();
+      showToast("Номер сохранён");
+    }
+
+    function initAuthGate() {
+      authPhoneInput.addEventListener("input", () => {
+        authPhoneInput.value = formatPhoneMask(authPhoneInput.value);
+        authError.textContent = "";
+        authPhoneInput.classList.remove("error");
+      });
+
+      authPhoneInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") submitAuthPhone();
+      });
+
+      if (!userPhone) {
+        openAuthGate(false);
+      }
+    }
 
     function updateTgBackButton() {
       if (!tg?.BackButton) return;
@@ -2085,7 +2269,6 @@
       return priceNum(val).toLocaleString("ru-RU") + " ₽";
     }
 
-    // Разбор размеров с индивидуальными ценами: "40:11900, 41:12500" или обычные "40, 41"
     function parseProductSizes(p) {
       const basePrice = priceNum(p.price);
       const raw = (p.sizes || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
@@ -2398,7 +2581,8 @@
 
     function askManagerSize() {
       if (!currentProduct || !selectedSize) return;
-      const msg = `Привет! Понравился товар "${currentProduct.name}" (${formatPrice(selectedSize.price)}) в DropStore, но не уверен с размером. Подскажите, какой лучше взять?`;
+      let msg = `Привет! Понравился товар "${currentProduct.name}" (${formatPrice(selectedSize.price)}) в DropStore, но не уверен с размером. Подскажите, какой лучше взять?`;
+      if (userPhone) msg += `\nТелефон: ${userPhone}`;
       sendToTelegram(msg);
     }
 
@@ -2549,6 +2733,7 @@
         msg += `\nСкидка первому покупателю: −${formatPrice(FIRST_ORDER_DISCOUNT)}`;
       }
       msg += `\nИтого (без учёта доставки): ${formatPrice(total)}`;
+      if (userPhone) msg += `\nТелефон: ${userPhone}`;
       if (comment) msg += `\nКомментарий: ${comment}`;
 
       closePaymentModal();
@@ -2563,6 +2748,7 @@
       let msg = "Привет! Хочу заказать вещь по своей ссылке в DropStore:\n\n";
       msg += `Ссылка / модель: ${link || "скину в чате"}\n`;
       if (size) msg += `Размер: ${size}\n`;
+      if (userPhone) msg += `Телефон: ${userPhone}\n`;
       if (note) msg += `Комментарий: ${note}\n`;
       if (firstDiscountApplied) msg += "Хочу воспользоваться скидкой 1 000 ₽ на первый заказ.\n";
       msg += "\nСколько выйдет с доставкой?";
@@ -2594,6 +2780,7 @@
     });
 
     applyTheme();
+    initAuthGate();
     initGarland();
     applySnowState();
     initSnow();
