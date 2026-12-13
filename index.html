@@ -1,26 +1,57 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>DropStore — Зарубежные вещи под заказ</title>
+  <title>DropStore</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #09090c;
-      --surface: #141419;
-      --surface-2: #1d1d24;
-      --glass: rgba(20, 20, 25, 0.82);
+      --bg: #0a0a0b;
+      --surface: #131316;
+      --surface-2: #1c1c21;
       --border: rgba(255, 255, 255, 0.08);
-      --text: #ffffff;
-      --muted: #8e8e9e;
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f7;
+      --muted: #868694;
       --accent: #ffffff;
-      --accent-text: #09090c;
-      --blue: #3b82f6;
-      --green: #22c55e;
-      --red: #ff3b5c;
-      --radius: 18px;
+      --accent-text: #0a0a0b;
+      --header-bg: rgba(10, 10, 11, 0.78);
+      --glass-bg: rgba(26, 26, 32, 0.58);
+      --glass-pill: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-specular: rgba(255, 255, 255, 0.34);
+      --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      --banner-bg: #151519;
+      --banner-accent: rgba(255, 255, 255, 0.06);
+      --badge-bg: rgba(10, 10, 11, 0.72);
+      --badge-text: #f5f5f7;
+      --stock: #22c55e;
+      --heart: #ff375f;
+      --radius: 16px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f4f6;
+      --surface: #ffffff;
+      --surface-2: #ececf0;
+      --border: rgba(0, 0, 0, 0.07);
+      --border-strong: rgba(0, 0, 0, 0.13);
+      --text: #111113;
+      --muted: #6e6e7a;
+      --accent: #111113;
+      --accent-text: #ffffff;
+      --header-bg: rgba(244, 244, 246, 0.8);
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-pill: rgba(17, 17, 19, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-specular: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+      --banner-bg: #111113;
+      --banner-accent: rgba(255, 255, 255, 0.08);
+      --badge-bg: rgba(255, 255, 255, 0.86);
+      --badge-text: #111113;
     }
 
     * {
@@ -31,15 +62,16 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(88px + var(--safe-bottom));
+      padding-bottom: calc(96px + var(--safe-bottom));
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* === СНЕГ === */
+    /* Снег */
     #snowCanvas {
       position: fixed;
       inset: 0;
@@ -47,74 +79,77 @@
       height: 100%;
       pointer-events: none;
       z-index: 60;
+      transition: opacity 0.35s ease;
     }
+    #snowCanvas.off { opacity: 0; }
 
-    /* === ГИРЛЯНДА === */
+    /* Гирлянда */
     .garland {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 26px;
+      height: 22px;
       display: flex;
       justify-content: space-around;
       align-items: flex-start;
       pointer-events: none;
       z-index: 65;
-      overflow: hidden;
+      transition: opacity 0.35s ease;
     }
+    .garland.off { opacity: 0; }
 
     .garland::before {
       content: "";
       position: absolute;
       top: 0;
-      left: -10px;
-      right: -10px;
-      height: 6px;
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.16);
+      left: -8px;
+      right: -8px;
+      height: 5px;
+      border-bottom: 1px solid var(--border-strong);
       border-radius: 50%;
     }
 
     .bulb {
       position: relative;
-      width: 7px;
-      height: 11px;
+      width: 6px;
+      height: 9px;
       border-radius: 50% 50% 55% 55%;
-      margin-top: 4px;
-      animation: twinkle 2.2s infinite ease-in-out alternate;
+      margin-top: 3px;
+      animation: glow 2.6s infinite ease-in-out alternate;
     }
 
     .bulb::before {
       content: "";
       position: absolute;
-      top: -3px;
-      left: 1.5px;
+      top: -2px;
+      left: 1px;
       width: 4px;
-      height: 3px;
-      background: #2f2f38;
-      border-radius: 2px 2px 0 0;
+      height: 2px;
+      background: #444;
     }
 
-    .bulb.c1 { background: #ff5e7e; box-shadow: 0 0 10px 2px rgba(255, 94, 126, 0.75); animation-delay: 0s; }
-    .bulb.c2 { background: #ffd166; box-shadow: 0 0 10px 2px rgba(255, 209, 102, 0.75); animation-delay: 0.4s; }
-    .bulb.c3 { background: #38bdf8; box-shadow: 0 0 10px 2px rgba(56, 189, 248, 0.75); animation-delay: 0.8s; }
-    .bulb.c4 { background: #4ade80; box-shadow: 0 0 10px 2px rgba(74, 222, 128, 0.75); animation-delay: 1.2s; }
+    .bulb.c1 { background: #ffe4b5; box-shadow: 0 0 8px 1px rgba(255, 228, 181, 0.7); animation-delay: 0s; }
+    .bulb.c2 { background: #ff7b89; box-shadow: 0 0 8px 1px rgba(255, 123, 137, 0.65); animation-delay: 0.6s; }
+    .bulb.c3 { background: #8ecae6; box-shadow: 0 0 8px 1px rgba(142, 202, 230, 0.65); animation-delay: 1.2s; }
+    .bulb.c4 { background: #ffd166; box-shadow: 0 0 8px 1px rgba(255, 209, 102, 0.7); animation-delay: 1.8s; }
 
-    @keyframes twinkle {
-      0% { opacity: 0.45; transform: scale(0.92); }
-      100% { opacity: 1; transform: scale(1.06); }
+    @keyframes glow {
+      0% { opacity: 0.4; transform: scale(0.9); }
+      100% { opacity: 0.95; transform: scale(1.05); }
     }
 
-    /* === ШАПКА === */
+    /* Шапка */
     .header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--header-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
       padding: 20px 16px 12px;
       border-bottom: 1px solid var(--border);
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     .brand-row {
@@ -125,41 +160,47 @@
     }
 
     .brand-title {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: -0.6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--blue);
-      box-shadow: 0 0 10px var(--blue);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.7px;
+      line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-top: 1px;
+      margin-top: 2px;
+      letter-spacing: -0.1px;
     }
 
-    .winter-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: #7dd3fc;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .search-wrap {
-      position: relative;
+    .icon-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
+
+    .icon-toggle:active { transform: scale(0.9); }
+    .icon-toggle.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .search-wrap { position: relative; }
 
     .search-icon {
       position: absolute;
@@ -172,84 +213,84 @@
 
     .search-input {
       width: 100%;
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 11px 14px 11px 38px;
-      border-radius: 14px;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.2s ease, background 0.25s ease;
     }
 
-    .search-input:focus {
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
+    .search-input:focus { border-color: var(--border-strong); }
     .search-input::placeholder { color: var(--muted); }
 
-    /* === ПРОМО-БАННЕР === */
+    /* Промо-баннер */
     .promo-banner {
-      margin: 14px 16px 6px;
+      margin: 14px 16px 4px;
       padding: 18px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #1b2440 0%, #161622 52%, #29182b 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      background: var(--banner-bg);
+      color: #f5f5f7;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       position: relative;
       overflow: hidden;
     }
 
-    .promo-banner::after {
+    .promo-banner::before {
       content: "";
       position: absolute;
-      right: -30px;
-      top: -30px;
-      width: 120px;
-      height: 120px;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.35), transparent 70%);
+      inset: 0;
+      background: radial-gradient(circle at 92% 15%, var(--banner-accent), transparent 55%);
       pointer-events: none;
     }
 
-    .promo-tag {
-      display: inline-block;
-      font-size: 11px;
+    .promo-kicker {
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-      margin-bottom: 10px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #9b9ba8;
+      margin-bottom: 8px;
     }
 
     .promo-title {
       font-size: 18px;
       font-weight: 800;
-      line-height: 1.25;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
       margin-bottom: 6px;
     }
 
     .promo-text {
       font-size: 12.5px;
-      color: #b4b4c4;
+      color: #a1a1ae;
       line-height: 1.4;
       margin-bottom: 14px;
+      max-width: 92%;
     }
 
     .promo-btn {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: #ffffff;
+      color: #0a0a0b;
       border: none;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
+    .promo-btn:active { transform: scale(0.96); opacity: 0.85; }
 
-    /* === КАТЕГОРИИ === */
+    /* Категории */
     .categories {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       padding: 12px 16px 4px;
       scrollbar-width: none;
@@ -261,25 +302,25 @@
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 8px 15px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: all 0.18s ease;
     }
-
+    .cat-btn:active { transform: scale(0.95); }
     .cat-btn.active {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
     }
 
-    /* === СЕТКА ТОВАРОВ === */
+    /* Сетка товаров */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
       padding: 12px 16px;
     }
 
@@ -291,9 +332,16 @@
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: cardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.25s ease;
     }
-    .card:active { transform: scale(0.975); }
+    .card:active { transform: scale(0.97); }
+
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .card-img-wrap {
       position: relative;
@@ -310,57 +358,69 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.35s ease;
     }
 
     .img-placeholder {
       color: var(--muted);
-      font-size: 12px;
-      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      opacity: 0.65;
     }
 
     .badge {
       position: absolute;
       top: 8px;
       left: 8px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(37, 99, 235, 0.9);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      text-transform: uppercase;
+      border-radius: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       letter-spacing: 0.3px;
+      text-transform: uppercase;
     }
-    .badge.stock { background: rgba(22, 163, 74, 0.9); }
+    .badge.stock { color: var(--stock); }
 
     .fav-btn {
       position: absolute;
       top: 8px;
       right: 8px;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(9, 9, 12, 0.62);
+      border: 1px solid var(--border);
+      background: var(--badge-bg);
       backdrop-filter: blur(8px);
-      color: #fff;
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--badge-text);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       z-index: 2;
-      transition: transform 0.15s;
+      transition: transform 0.16s ease, color 0.16s ease;
     }
-    .fav-btn:active { transform: scale(0.85); }
-    .fav-btn.active { color: var(--red); border-color: rgba(255, 59, 92, 0.45); }
+    .fav-btn.active { color: var(--heart); }
+    .fav-btn.pop { animation: heartPop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1); }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
 
     .card-body {
-      padding: 11px;
+      padding: 10px 11px 12px;
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -370,8 +430,9 @@
 
     .card-name {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.25;
+      letter-spacing: -0.15px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -381,15 +442,24 @@
     .card-delivery {
       font-size: 11px;
       color: var(--muted);
-    }
-
-    .card-price {
-      font-size: 16px;
-      font-weight: 900;
       margin-top: 2px;
     }
 
-    /* === СКЕЛЕТОНЫ ЗАГРУЗКИ === */
+    .card-price {
+      font-size: 15.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+
+    .card-price-note {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* Скелетоны */
     .skeleton-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -398,48 +468,65 @@
     }
     .sk-img {
       aspect-ratio: 1 / 1;
-      background: linear-gradient(90deg, #181820 25%, #23232e 50%, #181820 75%);
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
       background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
+      animation: shimmer 1.3s infinite linear;
     }
     .sk-line {
-      height: 12px;
+      height: 11px;
       margin: 10px;
       border-radius: 6px;
-      background: #23232e;
+      background: var(--surface-2);
     }
-    .sk-line.short { width: 55%; }
+    .sk-line.short { width: 52%; }
     @keyframes shimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
 
-    /* === ВКЛАДКИ (ЭКРАНЫ) === */
+    /* Экраны */
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active {
+      display: block;
+      animation: viewFade 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .page-pad { padding: 16px; }
 
     .page-heading {
       font-size: 20px;
       font-weight: 800;
+      letter-spacing: -0.5px;
       margin-bottom: 14px;
     }
 
     .empty-state {
       text-align: center;
-      padding: 56px 20px;
+      padding: 54px 20px;
       color: var(--muted);
     }
     .empty-icon {
-      font-size: 38px;
-      margin-bottom: 10px;
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
     }
     .empty-title {
       color: var(--text);
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .empty-sub {
       font-size: 13px;
@@ -447,21 +534,22 @@
       margin-bottom: 16px;
     }
 
-    /* === ФОРМА "ПО СВОЕЙ ССЫЛКЕ" === */
-    .form-card {
+    /* Формы и корзина */
+    .form-card, .summary-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 18px;
       padding: 16px;
     }
+
     .field-label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
       margin: 12px 0 6px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
     .field-label:first-child { margin-top: 0; }
 
@@ -470,15 +558,16 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 12px;
       font-size: 14px;
       outline: none;
       font-family: inherit;
+      transition: border-color 0.2s;
     }
-    .comment-input { resize: vertical; min-height: 76px; }
+    .text-input:focus, .comment-input:focus { border-color: var(--border-strong); }
+    .comment-input { resize: vertical; min-height: 74px; }
 
-    /* === КОРЗИНА === */
     .cart-item {
       display: flex;
       justify-content: space-between;
@@ -486,60 +575,64 @@
       gap: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 12px 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .cart-item-title { font-size: 14px; font-weight: 700; }
-    .cart-item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .cart-item-title { font-size: 14px; font-weight: 600; }
+    .cart-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .qty-controls {
       display: flex;
       align-items: center;
       gap: 10px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 14px;
     }
+
     .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s;
     }
-
-    .summary-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-top: 14px;
-    }
+    .qty-btn:active { transform: scale(0.88); }
 
     .cart-total-row {
       display: flex;
       justify-content: space-between;
-      font-size: 18px;
-      font-weight: 900;
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cart-total-note {
+      font-size: 11px;
+      color: var(--muted);
       margin-bottom: 12px;
     }
 
-    /* === КНОПКИ === */
     .primary-btn {
       width: 100%;
       background: var(--accent);
       color: var(--accent-text);
       border: none;
-      padding: 15px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 800;
+      padding: 14px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
-    .primary-btn:active { opacity: 0.85; }
+    .primary-btn:active { transform: scale(0.98); opacity: 0.88; }
 
     .secondary-btn {
       width: 100%;
@@ -547,33 +640,66 @@
       color: var(--text);
       border: 1px solid var(--border);
       padding: 13px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      font-weight: 700;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 8px;
+      transition: transform 0.14s ease;
+    }
+    .secondary-btn:active { transform: scale(0.98); }
+
+    /* === LIQUID GLASS НИЖНЕЕ МЕНЮ === */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
     }
 
-    /* === НИЖНЕЕ МЕНЮ === */
     .bottom-nav {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(10px + var(--safe-bottom));
-      z-index: 40;
-      background: rgba(18, 18, 24, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 22px;
+      pointer-events: auto;
+      position: relative;
+      width: 100%;
+      max-width: 440px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      padding: 5px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0.5px var(--glass-specular),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+        var(--glass-shadow);
+      overflow: hidden;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 22px;
+      background: var(--glass-pill);
+      box-shadow:
+        inset 0 1px 1px var(--glass-specular),
+        0 4px 12px rgba(0, 0, 0, 0.12);
+      transition: transform 0.42s cubic-bezier(0.32, 1.18, 0.52, 1);
+      pointer-events: none;
+      z-index: 0;
     }
 
     .nav-btn {
       position: relative;
+      z-index: 1;
       background: none;
       border: none;
       color: var(--muted);
@@ -581,27 +707,29 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 6px 4px;
-      font-size: 10.5px;
+      gap: 3px;
+      padding: 8px 4px;
+      font-size: 10px;
       font-weight: 600;
+      letter-spacing: -0.1px;
       cursor: pointer;
-      transition: color 0.15s;
+      transition: color 0.2s ease, transform 0.15s ease;
     }
 
+    .nav-btn:active { transform: scale(0.92); }
     .nav-btn.active { color: var(--text); }
 
     .nav-badge {
       position: absolute;
-      top: 2px;
-      right: 18%;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 5px;
+      top: 4px;
+      right: 20%;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
       border-radius: 999px;
-      background: var(--red);
+      background: var(--heart);
       color: #fff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       display: none;
       align-items: center;
@@ -609,36 +737,40 @@
     }
     .nav-badge.show { display: flex; }
 
-    /* === КАРТОЧКА ТОВАРА (BOTTOM SHEET) === */
+    /* Карточка товара (Bottom Sheet) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 80;
-      display: none;
+      display: flex;
       align-items: flex-end;
       justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
     .modal {
       width: 100%;
       max-width: 520px;
-      max-height: 92vh;
+      max-height: 91vh;
       overflow-y: auto;
       background: var(--surface);
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid var(--border-strong);
       padding-bottom: calc(24px + var(--safe-bottom));
-      animation: slideUp 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
 
     .sheet-hero {
       position: relative;
@@ -651,103 +783,93 @@
       overflow: hidden;
     }
 
-    .sheet-close {
+    .sheet-icon-btn {
       position: absolute;
       top: 14px;
-      right: 14px;
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(9, 9, 12, 0.65);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      font-size: 20px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sheet-fav {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(9, 9, 12, 0.65);
-      backdrop-filter: blur(8px);
-      color: #fff;
+      border: 1px solid var(--border);
+      background: var(--badge-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--badge-text);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transition: transform 0.15s;
     }
-    .sheet-fav.active { color: var(--red); }
+    .sheet-icon-btn:active { transform: scale(0.9); }
+    .sheet-close { right: 14px; font-size: 20px; }
+    .sheet-fav { left: 14px; }
+    .sheet-fav.active { color: var(--heart); }
 
     .sheet-body { padding: 18px; }
 
     .sheet-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
+      letter-spacing: -0.4px;
       line-height: 1.25;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .sheet-price {
-      font-size: 24px;
-      font-weight: 900;
+      font-size: 23px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+      margin-bottom: 2px;
+    }
+
+    .sheet-price-note {
+      font-size: 11px;
+      color: var(--muted);
       margin-bottom: 12px;
     }
 
-    .trust-row {
+    .meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
-    .trust-pill {
+    .meta-tag {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      gap: 5px;
+      font-size: 11.5px;
       font-weight: 600;
       padding: 6px 10px;
-      border-radius: 10px;
+      border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: #d4d4e2;
-    }
-    .trust-pill.legit {
-      background: rgba(34, 197, 94, 0.12);
-      border-color: rgba(34, 197, 94, 0.28);
-      color: #86efac;
+      color: var(--text);
     }
 
     .sheet-desc {
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.5;
-      color: #c5c5d4;
+      color: var(--muted);
       margin-bottom: 18px;
       white-space: pre-line;
     }
 
     .section-label {
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       font-weight: 700;
     }
 
     .sizes-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 18px;
     }
 
@@ -755,35 +877,38 @@
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 15px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .size-pill:active { transform: scale(0.94); }
     .size-pill.active {
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
     }
 
-    /* Уведомление-тост */
+    /* Тост */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(92px + var(--safe-bottom));
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(255, 255, 255, 0.95);
-      color: #09090c;
-      padding: 10px 16px;
+      bottom: calc(90px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: 0.22s ease;
+      transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 95;
       white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
     .toast.show {
       opacity: 1;
@@ -793,34 +918,46 @@
 </head>
 <body>
 
-  <!-- Снег и гирлянда -->
   <canvas id="snowCanvas"></canvas>
   <div class="garland" id="garland"></div>
 
-  <!-- Шапка -->
   <header class="header">
     <div class="brand-row">
       <div>
-        <div class="brand-title"><span class="brand-dot"></span>DropStore</div>
-        <div class="brand-sub">Оригинальные зарубежные вещи под заказ</div>
+        <div class="brand-title">DropStore</div>
+        <div class="brand-sub">Зарубежные вещи под заказ</div>
       </div>
-      <div class="winter-pill">❄️ Winter Drop</div>
+
+      <div class="header-actions">
+        <button id="snowToggle" class="icon-toggle active" onclick="toggleSnow()" aria-label="Снег">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/>
+          </svg>
+        </button>
+        <button id="themeToggle" class="icon-toggle" onclick="toggleTheme()" aria-label="Сменить тему"></button>
+      </div>
     </div>
+
     <div class="search-wrap" id="searchBarWrap">
-      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
       </svg>
-      <input id="searchInput" class="search-input" type="search" placeholder="Поиск кроссовок, худи, брендов..." />
+      <input id="searchInput" class="search-input" type="search" placeholder="Поиск по каталогу..." />
     </div>
   </header>
 
-  <!-- ЭКРАН 1: КАТАЛОГ -->
+  <!-- Каталог -->
   <section id="view-catalog" class="view active">
     <div class="promo-banner">
-      <div class="promo-tag">✓ Legit Check • Poizon / EU / USA</div>
-      <div class="promo-title">Привезём любую вещь из-за рубежа</div>
-      <div class="promo-text">100% оригинал с проверкой перед отправкой. Доставка 10–20 дней прямо до вашего города.</div>
-      <button class="promo-btn" onclick="switchTab('custom')">Заказать по своей ссылке →</button>
+      <div class="promo-kicker">Poizon • StockX • Farfetch</div>
+      <div class="promo-title">Выкупим любую вещь под заказ</div>
+      <div class="promo-text">Только оригинал с проверкой перед отправкой. Средний срок доставки — 10–20 дней.</div>
+      <button class="promo-btn" onclick="switchTab('custom', 2)">
+        Заказать по своей ссылке
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M13 5l7 7-7 7"/>
+        </svg>
+      </button>
     </div>
 
     <div id="categories" class="categories"></div>
@@ -828,7 +965,7 @@
     <div id="catalogStatus"></div>
   </section>
 
-  <!-- ЭКРАН 2: ИЗБРАННОЕ -->
+  <!-- Избранное -->
   <section id="view-favorites" class="view">
     <div class="page-pad" style="padding-bottom: 0;">
       <div class="page-heading">Избранное</div>
@@ -837,175 +974,215 @@
     <div id="favoritesEmpty"></div>
   </section>
 
-  <!-- ЭКРАН 3: ПО СВОЕЙ ССЫЛКЕ -->
+  <!-- По своей ссылке -->
   <section id="view-custom" class="view">
     <div class="page-pad">
-      <div class="page-heading">Выкуп по вашей ссылке</div>
+      <div class="page-heading">Заказ по вашей ссылке</div>
       <div class="form-card">
-        <label class="field-label">Ссылка на товар (Poizon, StockX, Farfetch и др.)</label>
-        <input id="customLink" class="text-input" type="url" placeholder="Вставьте ссылку или название модели" />
+        <label class="field-label">Ссылка или название модели</label>
+        <input id="customLink" class="text-input" type="text" placeholder="Ссылка с Poizon / название пары" />
 
-        <label class="field-label">Нужный размер</label>
-        <input id="customSize" class="text-input" type="text" placeholder="Например: 41 EU / L" />
+        <label class="field-label">Размер</label>
+        <input id="customSize" class="text-input" type="text" placeholder="Например, 41 EU или L" />
 
-        <label class="field-label">Комментарий (необязательно)</label>
-        <textarea id="customNote" class="comment-input" placeholder="Цвет, город доставки или вопросы"></textarea>
+        <label class="field-label">Комментарий</label>
+        <textarea id="customNote" class="comment-input" placeholder="Город доставки или пожелания (необязательно)"></textarea>
 
-        <button class="primary-btn" style="margin-top: 14px;" onclick="sendCustomOrder()">Рассчитать стоимость в Telegram</button>
+        <button class="primary-btn" style="margin-top: 14px;" onclick="sendCustomOrder()">Узнать цену в Telegram</button>
       </div>
     </div>
   </section>
 
-  <!-- ЭКРАН 4: КОРЗИНА -->
+  <!-- Корзина -->
   <section id="view-cart" class="view">
     <div class="page-pad">
       <div class="page-heading">Корзина</div>
       <div id="cartItems"></div>
-      <div id="cartSummary" class="summary-box" style="display:none;">
+      <div id="cartSummary" class="summary-box" style="display:none; margin-top: 12px;">
         <div class="cart-total-row">
-          <span>Итого:</span>
+          <span>Итого</span>
           <span id="cartTotal">0 ₽</span>
         </div>
-        <textarea id="orderComment" class="comment-input" placeholder="Город доставки или пожелания (необязательно)" style="margin-bottom: 12px;"></textarea>
-        <button class="primary-btn" onclick="checkout()">Оформить заказ в Telegram</button>
+        <div class="cart-total-note">цена без учёта доставки</div>
+        <textarea id="orderComment" class="comment-input" placeholder="Город доставки или комментарий (необязательно)" style="margin-bottom: 12px;"></textarea>
+        <button class="primary-btn" onclick="checkout()">Оформить заказ</button>
       </div>
     </div>
   </section>
 
-  <!-- НИЖНЕЕ МЕНЮ -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-catalog" onclick="switchTab('catalog')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
-        <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
-      </svg>
-      <span>Каталог</span>
-    </button>
+  <!-- Liquid Glass Bottom Navigation -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <div class="nav-indicator" id="navIndicator"></div>
 
-    <button class="nav-btn" id="nav-favorites" onclick="switchTab('favorites')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-      </svg>
-      <span>Избранное</span>
-      <span id="favBadge" class="nav-badge">0</span>
-    </button>
+      <button class="nav-btn active" id="nav-catalog" onclick="switchTab('catalog', 0)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/>
+        </svg>
+        <span>Каталог</span>
+      </button>
 
-    <button class="nav-btn" id="nav-custom" onclick="switchTab('custom')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-      </svg>
-      <span>По ссылке</span>
-    </button>
+      <button class="nav-btn" id="nav-favorites" onclick="switchTab('favorites', 1)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+        </svg>
+        <span>Избранное</span>
+        <span id="favBadge" class="nav-badge">0</span>
+      </button>
 
-    <button class="nav-btn" id="nav-cart" onclick="switchTab('cart')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
-        <path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
-      </svg>
-      <span>Корзина</span>
-      <span id="cartBadge" class="nav-badge">0</span>
-    </button>
-  </nav>
+      <button class="nav-btn" id="nav-custom" onclick="switchTab('custom', 2)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span>По ссылке</span>
+      </button>
 
-  <!-- КАРТОЧКА ТОВАРА (BOTTOM SHEET) -->
+      <button class="nav-btn" id="nav-cart" onclick="switchTab('cart', 3)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+          <path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span>Корзина</span>
+        <span id="cartBadge" class="nav-badge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Карточка товара -->
   <div id="productModal" class="modal-backdrop" onclick="closeBackdrop(event)">
     <div class="modal">
       <div class="sheet-hero">
         <div id="modalImgWrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
-        <button id="sheetFavBtn" class="sheet-fav" onclick="toggleCurrentFav()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-          </svg>
-        </button>
-        <button class="sheet-close" onclick="closeModal()">×</button>
+        <button id="sheetFavBtn" class="sheet-icon-btn sheet-fav" onclick="toggleCurrentFav()"></button>
+        <button class="sheet-icon-btn sheet-close" onclick="closeModal()">×</button>
       </div>
 
       <div class="sheet-body">
         <div id="modalProductName" class="sheet-title"></div>
         <div id="modalPrice" class="sheet-price"></div>
+        <div class="sheet-price-note">цена без учёта доставки</div>
 
-        <div class="trust-row">
-          <span class="trust-pill legit">✓ Оригинал • Legit Check</span>
-          <span id="modalDeliveryBadge" class="trust-pill">🚚 10–20 дней</span>
+        <div class="meta-row">
+          <span class="meta-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+            Оригинал • Legit Check
+          </span>
+          <span id="modalDeliveryBadge" class="meta-tag"></span>
         </div>
 
         <div id="modalDesc" class="sheet-desc"></div>
 
-        <div class="section-label">Выберите размер</div>
+        <div class="section-label">Размер</div>
         <div id="modalSizes" class="sizes-wrap"></div>
 
-        <button class="primary-btn" onclick="addCurrentToCart()">Добавить в корзину</button>
+        <button class="primary-btn" onclick="addCurrentToCart()">В корзину</button>
         <button class="secondary-btn" onclick="askManagerSize()">Не знаю свой размер — уточнить у менеджера</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast">Добавлено в корзину</div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    // === НАСТРОЙКИ МАГАЗИНА ===
-    const MANAGER_USERNAME = "nSWAGn";
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRLqhE8ZOjyjj4wL_bNYvMNjPTg7cl7bEbV0Ru5fBDISyQJm7ueCmVbpqHd6nrJ-2o3GlHlVSbsEdjz/pub?gid=0&single=true&output=csv";
+    const MANAGER = "nSWAGn";
+    const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRLqhE8ZOjyjj4wL_bNYvMNjPTg7cl7bEbV0Ru5fBDISyQJm7ueCmVbpqHd6nrJ-2o3GlHlVSbsEdjz/pub?gid=0&single=true&output=csv";
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const tg = window.Telegram?.WebApp || null;
     if (tg) {
       tg.ready();
       tg.expand();
-      try {
-        tg.setHeaderColor("#09090c");
-        tg.setBackgroundColor("#09090c");
-      } catch (e) {}
     }
 
     let products = [];
     let selectedCategory = "Все";
     let searchQuery = "";
-    let currentTab = "catalog";
     let currentProduct = null;
+    let currentSizeList = [];
     let selectedSize = "";
+
     let cart = JSON.parse(localStorage.getItem("dropstore_cart") || "[]");
     let favorites = JSON.parse(localStorage.getItem("dropstore_favs") || "[]");
+    let theme = localStorage.getItem("dropstore_theme") || "dark";
+    let snowEnabled = localStorage.getItem("dropstore_snow") !== "off";
 
-    function haptic(type = "light") {
-      if (tg && tg.HapticFeedback) {
-        try { tg.HapticFeedback.impactOccurred(type); } catch (e) {}
-      }
+    function haptic(style = "light") {
+      try { tg?.HapticFeedback?.impactOccurred(style); } catch (_) {}
     }
 
     function showToast(text) {
-      const t = document.getElementById("toast");
-      t.textContent = text;
-      t.classList.add("show");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.remove("show"), 1700);
     }
 
-    // === ГИРЛЯНДА ===
+    // Тема
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("dropstore_theme", theme);
+
+      const btn = document.getElementById("themeToggle");
+      btn.innerHTML = theme === "dark"
+        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`
+        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+
+      const bgHex = theme === "dark" ? "#0a0a0b" : "#f4f4f6";
+      try {
+        tg?.setHeaderColor(bgHex);
+        tg?.setBackgroundColor(bgHex);
+      } catch (_) {}
+    }
+
+    function toggleTheme() {
+      theme = theme === "dark" ? "light" : "dark";
+      haptic("light");
+      applyTheme();
+    }
+
+    // Снег и гирлянда
+    let snowRaf = null;
+    function applySnowState() {
+      const canvas = document.getElementById("snowCanvas");
+      const garland = document.getElementById("garland");
+      const btn = document.getElementById("snowToggle");
+
+      canvas.classList.toggle("off", !snowEnabled);
+      garland.classList.toggle("off", !snowEnabled);
+      btn.classList.toggle("active", snowEnabled);
+      localStorage.setItem("dropstore_snow", snowEnabled ? "on" : "off");
+    }
+
+    function toggleSnow() {
+      snowEnabled = !snowEnabled;
+      haptic("light");
+      applySnowState();
+      showToast(snowEnabled ? "Снег включён" : "Снег выключен");
+    }
+
     function initGarland() {
       const g = document.getElementById("garland");
-      const count = Math.max(12, Math.floor(window.innerWidth / 28));
-      let html = "";
-      for (let i = 0; i < count; i++) {
-        html += `<span class="bulb c${(i % 4) + 1}"></span>`;
-      }
-      g.innerHTML = html;
+      const count = Math.max(12, Math.floor(window.innerWidth / 30));
+      g.innerHTML = Array.from({ length: count }, (_, i) =>
+        `<span class="bulb c${(i % 4) + 1}"></span>`
+      ).join("");
     }
 
-    // === СЫПЯЩИЙСЯ СНЕГ ===
     function initSnow() {
       const canvas = document.getElementById("snowCanvas");
       const ctx = canvas.getContext("2d");
       let w = canvas.width = window.innerWidth;
       let h = canvas.height = window.innerHeight;
 
-      const flakes = Array.from({ length: 42 }, () => ({
+      const flakes = Array.from({ length: 38 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 2 + 0.8,
-        speed: Math.random() * 0.8 + 0.35,
-        drift: Math.random() * 0.5 - 0.25,
-        opacity: Math.random() * 0.55 + 0.2
+        r: Math.random() * 1.9 + 0.8,
+        speed: Math.random() * 0.75 + 0.3,
+        drift: Math.random() * 0.45 - 0.22,
+        opacity: Math.random() * 0.5 + 0.22
       }));
 
       window.addEventListener("resize", () => {
@@ -1014,30 +1191,31 @@
         initGarland();
       });
 
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
-          ctx.fill();
+      function loop() {
+        if (snowEnabled) {
+          ctx.clearRect(0, 0, w, h);
+          const color = theme === "dark" ? "255, 255, 255" : "148, 163, 184";
+          for (const f of flakes) {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${color}, ${f.opacity})`;
+            ctx.fill();
 
-          f.y += f.speed;
-          f.x += f.drift + Math.sin(f.y * 0.015) * 0.25;
+            f.y += f.speed;
+            f.x += f.drift + Math.sin(f.y * 0.015) * 0.22;
 
-          if (f.y > h) {
-            f.y = -5;
-            f.x = Math.random() * w;
+            if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+            if (f.x > w) f.x = 0;
+            if (f.x < 0) f.x = w;
           }
-          if (f.x > w) f.x = 0;
-          if (f.x < 0) f.x = w;
         }
-        requestAnimationFrame(draw);
+        snowRaf = requestAnimationFrame(loop);
       }
-      draw();
+      loop();
     }
 
-    function escapeHtml(str = "") {
+    // Утилиты
+    function esc(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -1045,24 +1223,20 @@
         .replace(/"/g, "&quot;");
     }
 
-    function parsePriceNum(val) {
+    function priceNum(val) {
       return parseInt(String(val).replace(/[^\d]/g, ""), 10) || 0;
     }
 
     function formatPrice(val) {
-      return parsePriceNum(val).toLocaleString("ru-RU") + " ₽";
+      return priceNum(val).toLocaleString("ru-RU") + " ₽";
     }
 
     function parseCSV(text) {
       const rows = [];
-      let row = [];
-      let field = "";
-      let inQuotes = false;
+      let row = [], field = "", inQuotes = false;
 
       for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
+        const ch = text[i], next = text[i + 1];
         if (inQuotes) {
           if (ch === '"' && next === '"') { field += '"'; i++; }
           else if (ch === '"') inQuotes = false;
@@ -1072,23 +1246,23 @@
           else if (ch === ",") { row.push(field.trim()); field = ""; }
           else if (ch === "\n") {
             row.push(field.trim());
-            if (row.some(c => c !== "")) rows.push(row);
+            if (row.some(Boolean)) rows.push(row);
             row = []; field = "";
           } else if (ch !== "\r") field += ch;
         }
       }
-      if (field !== "" || row.length > 0) {
+      if (field || row.length) {
         row.push(field.trim());
-        if (row.some(c => c !== "")) rows.push(row);
+        if (row.some(Boolean)) rows.push(row);
       }
       if (rows.length < 2) return [];
       const headers = rows[0].map(h => h.toLowerCase().trim());
 
       return rows.slice(1).map((r, idx) => {
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = (r[i] || "").trim());
-        obj._uid = obj.id || String(idx + 1);
-        return obj;
+        const item = {};
+        headers.forEach((h, i) => item[h] = (r[i] || "").trim());
+        item._uid = item.id || String(idx + 1);
+        return item;
       }).filter(item => {
         if (!item.name) return false;
         const st = (item.status || "").toLowerCase();
@@ -1096,9 +1270,16 @@
       });
     }
 
+    function heartSvg(filled) {
+      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+    }
+
+    function placeholderHtml(label = "DropStore") {
+      return `<div class="img-placeholder"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>${label}</span></div>`;
+    }
+
     function renderSkeletons() {
-      const grid = document.getElementById("productGrid");
-      grid.innerHTML = Array.from({ length: 4 }, () => `
+      document.getElementById("productGrid").innerHTML = Array.from({ length: 4 }, () => `
         <div class="skeleton-card">
           <div class="sk-img"></div>
           <div class="sk-line"></div>
@@ -1109,62 +1290,54 @@
 
     async function loadProducts() {
       renderSkeletons();
-      const statusEl = document.getElementById("catalogStatus");
-      statusEl.innerHTML = "";
-
+      document.getElementById("catalogStatus").innerHTML = "";
       try {
-        const res = await fetch(SHEET_CSV_URL + "&_t=" + Date.now());
-        if (!res.ok) throw new Error("fetch error");
-        const csvText = await res.text();
-        products = parseCSV(csvText);
-
+        const res = await fetch(SHEET_URL + "&_t=" + Date.now());
+        if (!res.ok) throw new Error();
+        products = parseCSV(await res.text());
         renderCategories();
         renderCatalog();
         renderFavorites();
         updateBadges();
-      } catch (e) {
+      } catch (_) {
         document.getElementById("productGrid").innerHTML = "";
-        statusEl.innerHTML = `
+        document.getElementById("catalogStatus").innerHTML = `
           <div class="empty-state">
-            <div class="empty-icon">📡</div>
             <div class="empty-title">Не удалось загрузить каталог</div>
-            <div class="empty-sub">Проверьте интернет и попробуйте снова</div>
+            <div class="empty-sub">Проверьте подключение и попробуйте ещё раз</div>
             <button class="cat-btn active" onclick="loadProducts()">Обновить</button>
           </div>
         `;
       }
     }
 
-    function heartSvg(filled) {
-      return `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2">
-          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-        </svg>
-      `;
-    }
-
-    function productCardHtml(p) {
+    function cardHtml(p, idx) {
       const isStock = (p.status || "").toLowerCase().includes("наличи");
       const isFav = favorites.includes(p._uid);
-      const imgHtml = p.image
-        ? `<img class="card-img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=img-placeholder>📦<span>DropStore</span></div>'" />`
-        : `<div class="img-placeholder">📦<span>DropStore</span></div>`;
+      const delay = Math.min(idx * 45, 320);
+
+      const img = p.image
+        ? `<img class="card-img" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='${placeholderHtml().replace(/'/g, "&#39;")}'" />`
+        : placeholderHtml();
 
       return `
-        <div class="card" onclick="openProduct('${escapeHtml(p._uid)}')">
+        <div class="card" style="animation-delay:${delay}ms" onclick="openProduct('${esc(p._uid)}')">
           <div class="card-img-wrap">
-            ${imgHtml}
-            <span class="badge ${isStock ? "stock" : ""}">${escapeHtml(p.status || "Под заказ")}</span>
-            <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(event, '${escapeHtml(p._uid)}')">
+            ${img}
+            <span class="badge ${isStock ? "stock" : ""}">${esc(p.status || "Под заказ")}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(event, '${esc(p._uid)}', this)">
               ${heartSvg(isFav)}
             </button>
           </div>
           <div class="card-body">
             <div>
-              <div class="card-name">${escapeHtml(p.name)}</div>
-              ${p.delivery ? `<div class="card-delivery">🚚 ${escapeHtml(p.delivery)}</div>` : ""}
+              <div class="card-name">${esc(p.name)}</div>
+              ${p.delivery ? `<div class="card-delivery">${esc(p.delivery)}</div>` : ""}
             </div>
-            <div class="card-price">${formatPrice(p.price)}</div>
+            <div>
+              <div class="card-price">${formatPrice(p.price)}</div>
+              <div class="card-price-note">цена без учёта доставки</div>
+            </div>
           </div>
         </div>
       `;
@@ -1173,9 +1346,7 @@
     function renderCategories() {
       const cats = ["Все", ...new Set(products.map(p => p.category).filter(Boolean))];
       document.getElementById("categories").innerHTML = cats.map(c => `
-        <button class="cat-btn ${c === selectedCategory ? "active" : ""}" onclick="setCategory('${escapeHtml(c)}')">
-          ${escapeHtml(c)}
-        </button>
+        <button class="cat-btn ${c === selectedCategory ? "active" : ""}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>
       `).join("");
     }
 
@@ -1188,58 +1359,57 @@
 
     function renderCatalog() {
       const grid = document.getElementById("productGrid");
-      const statusEl = document.getElementById("catalogStatus");
+      const status = document.getElementById("catalogStatus");
+      const q = searchQuery.toLowerCase();
 
-      const filtered = products.filter(p => {
-        const matchCat = selectedCategory === "Все" || p.category === selectedCategory;
-        const q = searchQuery.toLowerCase();
-        const matchSearch = !q ||
+      const list = products.filter(p => {
+        const okCat = selectedCategory === "Все" || p.category === selectedCategory;
+        const okSearch = !q ||
           (p.name || "").toLowerCase().includes(q) ||
           (p.category || "").toLowerCase().includes(q) ||
           (p.description || "").toLowerCase().includes(q);
-        return matchCat && matchSearch;
+        return okCat && okSearch;
       });
 
-      if (filtered.length === 0) {
+      if (!list.length) {
         grid.innerHTML = "";
-        statusEl.innerHTML = `
+        status.innerHTML = `
           <div class="empty-state">
-            <div class="empty-icon">🔍</div>
             <div class="empty-title">Ничего не найдено</div>
-            <div class="empty-sub">Попробуйте другой запрос или закажите нужную вещь по своей ссылке</div>
-            <button class="cat-btn active" onclick="switchTab('custom')">Заказать по ссылке</button>
+            <div class="empty-sub">Попробуйте другой запрос или оформите заказ по своей ссылке</div>
+            <button class="cat-btn active" onclick="switchTab('custom', 2)">Заказать по ссылке</button>
           </div>
         `;
         return;
       }
 
-      statusEl.innerHTML = "";
-      grid.innerHTML = filtered.map(productCardHtml).join("");
+      status.innerHTML = "";
+      grid.innerHTML = list.map((p, i) => cardHtml(p, i)).join("");
     }
 
     function renderFavorites() {
       const grid = document.getElementById("favoritesGrid");
       const empty = document.getElementById("favoritesEmpty");
-      const favProducts = products.filter(p => favorites.includes(p._uid));
+      const list = products.filter(p => favorites.includes(p._uid));
 
-      if (favProducts.length === 0) {
+      if (!list.length) {
         grid.innerHTML = "";
         empty.innerHTML = `
           <div class="empty-state">
-            <div class="empty-icon">🤍</div>
-            <div class="empty-title">В избранном пока пусто</div>
-            <div class="empty-sub">Нажмите на сердечко на любом товаре, чтобы сохранить его на потом</div>
-            <button class="cat-btn active" onclick="switchTab('catalog')">Перейти в каталог</button>
+            <div class="empty-icon">${heartSvg(false)}</div>
+            <div class="empty-title">Здесь пока пусто</div>
+            <div class="empty-sub">Отмечайте понравившиеся вещи, чтобы не потерять их</div>
+            <button class="cat-btn active" onclick="switchTab('catalog', 0)">В каталог</button>
           </div>
         `;
         return;
       }
 
       empty.innerHTML = "";
-      grid.innerHTML = favProducts.map(productCardHtml).join("");
+      grid.innerHTML = list.map((p, i) => cardHtml(p, i)).join("");
     }
 
-    function toggleFav(e, uid) {
+    function toggleFav(e, uid, btnEl) {
       if (e) e.stopPropagation();
       const idx = favorites.indexOf(uid);
       if (idx >= 0) {
@@ -1247,10 +1417,17 @@
         showToast("Убрано из избранного");
       } else {
         favorites.push(uid);
-        showToast("Добавлено в избранное ❤️");
+        showToast("Сохранено в избранное");
       }
       localStorage.setItem("dropstore_favs", JSON.stringify(favorites));
       haptic("light");
+
+      if (btnEl) {
+        btnEl.classList.remove("pop");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("pop");
+      }
+
       renderCatalog();
       renderFavorites();
       updateBadges();
@@ -1259,7 +1436,7 @@
 
     function toggleCurrentFav() {
       if (!currentProduct) return;
-      toggleFav(null, currentProduct._uid);
+      toggleFav(null, currentProduct._uid, document.getElementById("sheetFavBtn"));
     }
 
     function updateSheetFavBtn() {
@@ -1271,7 +1448,7 @@
     }
 
     function openProduct(uid) {
-      const p = products.find(item => item._uid === uid);
+      const p = products.find(i => i._uid === uid);
       if (!p) return;
       currentProduct = p;
       haptic("light");
@@ -1279,35 +1456,33 @@
       document.getElementById("modalProductName").textContent = p.name;
       document.getElementById("modalPrice").textContent = formatPrice(p.price);
       document.getElementById("modalDeliveryBadge").textContent =
-        `🚚 ${p.status || "Под заказ"}${p.delivery ? " • " + p.delivery : ""}`;
+        [p.status || "Под заказ", p.delivery].filter(Boolean).join(" • ");
       document.getElementById("modalDesc").textContent =
-        p.description || "Оригинальный товар под заказ из-за рубежа с обязательной проверкой на оригинальность.";
+        p.description || "Оригинальный товар под заказ из-за рубежа с проверкой перед отправкой.";
 
       document.getElementById("modalImgWrap").innerHTML = p.image
-        ? `<img class="card-img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />`
-        : `<div class="img-placeholder">📦<span>Фото скоро появится</span></div>`;
+        ? `<img class="card-img" src="${esc(p.image)}" alt="${esc(p.name)}" />`
+        : placeholderHtml("Фото скоро");
 
-      const sizes = (p.sizes || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
-      const sizeList = sizes.length ? sizes : ["Единый"];
-      selectedSize = sizeList[0];
+      const parsedSizes = (p.sizes || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+      currentSizeList = parsedSizes.length ? parsedSizes : ["Единый"];
+      selectedSize = currentSizeList[0];
 
-      renderSizes(sizeList);
+      renderSizes();
       updateSheetFavBtn();
       document.getElementById("productModal").classList.add("open");
     }
 
-    function renderSizes(sizeList) {
-      document.getElementById("modalSizes").innerHTML = sizeList.map(s => `
-        <button class="size-pill ${s === selectedSize ? "active" : ""}" onclick="selectSize('${escapeHtml(s)}', ${JSON.stringify(sizeList).replace(/"/g, '&quot;')})">
-          ${escapeHtml(s)}
-        </button>
+    function renderSizes() {
+      document.getElementById("modalSizes").innerHTML = currentSizeList.map(s => `
+        <button class="size-pill ${s === selectedSize ? "active" : ""}" onclick="selectSize('${esc(s)}')">${esc(s)}</button>
       `).join("");
     }
 
-    function selectSize(size, list) {
+    function selectSize(size) {
       selectedSize = size;
       haptic("light");
-      renderSizes(list);
+      renderSizes();
     }
 
     function addCurrentToCart() {
@@ -1318,20 +1493,20 @@
         cart.push({
           uid: currentProduct._uid,
           name: currentProduct.name,
-          price: parsePriceNum(currentProduct.price),
+          price: priceNum(currentProduct.price),
           size: selectedSize,
           qty: 1
         });
       }
       saveCart();
       haptic("medium");
-      showToast("Добавлено в корзину 🛍");
+      showToast("Добавлено в корзину");
       closeModal();
     }
 
     function askManagerSize() {
       if (!currentProduct) return;
-      const msg = `Привет! Понравился товар "${currentProduct.name}" (${formatPrice(currentProduct.price)}) в DropStore, но не уверен(а) с размером. Подскажите, какой лучше выбрать?`;
+      const msg = `Привет! Понравился товар "${currentProduct.name}" (${formatPrice(currentProduct.price)}) в DropStore, но не уверен с размером. Подскажите, какой лучше взять?`;
       sendToTelegram(msg);
     }
 
@@ -1357,14 +1532,13 @@
       const box = document.getElementById("cartItems");
       const summary = document.getElementById("cartSummary");
 
-      if (cart.length === 0) {
+      if (!cart.length) {
         summary.style.display = "none";
         box.innerHTML = `
           <div class="empty-state">
-            <div class="empty-icon">🛍️</div>
             <div class="empty-title">Корзина пуста</div>
             <div class="empty-sub">Добавьте вещи из каталога, чтобы оформить заказ</div>
-            <button class="cat-btn active" onclick="switchTab('catalog')">Открыть каталог</button>
+            <button class="cat-btn active" onclick="switchTab('catalog', 0)">Перейти в каталог</button>
           </div>
         `;
         return;
@@ -1377,8 +1551,8 @@
       box.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
           <div>
-            <div class="cart-item-title">${escapeHtml(item.name)}</div>
-            <div class="cart-item-sub">Размер: ${escapeHtml(item.size)} • ${formatPrice(item.price)}</div>
+            <div class="cart-item-title">${esc(item.name)}</div>
+            <div class="cart-item-sub">Размер ${esc(item.size)} • ${formatPrice(item.price)}</div>
           </div>
           <div class="qty-controls">
             <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
@@ -1396,9 +1570,9 @@
       saveCart();
     }
 
-    function switchTab(tab) {
-      currentTab = tab;
+    function switchTab(tab, index) {
       haptic("light");
+      document.getElementById("navIndicator").style.transform = `translateX(${index * 100}%)`;
 
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + tab).classList.add("active");
@@ -1414,21 +1588,21 @@
     }
 
     function sendToTelegram(text) {
-      const url = `https://t.me/${MANAGER_USERNAME}?text=${encodeURIComponent(text)}`;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      const url = `https://t.me/${MANAGER}?text=${encodeURIComponent(text)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, "_blank");
     }
 
     function checkout() {
-      if (cart.length === 0) return;
+      if (!cart.length) return;
       const comment = document.getElementById("orderComment").value.trim();
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
 
       let msg = "Привет! Хочу оформить заказ в DropStore:\n\n";
       cart.forEach((item, i) => {
-        msg += `${i + 1}. ${item.name} (Размер: ${item.size}) × ${item.qty} — ${formatPrice(item.price * item.qty)}\n`;
+        msg += `${i + 1}. ${item.name} (${item.size}) × ${item.qty} — ${formatPrice(item.price * item.qty)}\n`;
       });
-      msg += `\nИтого: ${formatPrice(total)}`;
+      msg += `\nИтого (без учёта доставки): ${formatPrice(total)}`;
       if (comment) msg += `\nКомментарий: ${comment}`;
 
       sendToTelegram(msg);
@@ -1439,11 +1613,11 @@
       const size = document.getElementById("customSize").value.trim();
       const note = document.getElementById("customNote").value.trim();
 
-      let msg = "Привет! Хочу заказать вещь из-за рубежа по своей ссылке через DropStore:\n\n";
-      msg += `Ссылка / модель: ${link || "пришлю в чате"}\n`;
+      let msg = "Привет! Хочу заказать вещь по своей ссылке в DropStore:\n\n";
+      msg += `Ссылка / модель: ${link || "скину в чате"}\n`;
       if (size) msg += `Размер: ${size}\n`;
       if (note) msg += `Комментарий: ${note}\n`;
-      msg += "\nПодскажите, пожалуйста, итоговую стоимость с доставкой?";
+      msg += "\nСколько выйдет с доставкой?";
 
       sendToTelegram(msg);
     }
@@ -1461,7 +1635,9 @@
       renderCatalog();
     });
 
+    applyTheme();
     initGarland();
+    applySnowState();
     initSnow();
     renderCart();
     loadProducts();
