@@ -17,10 +17,11 @@
       --accent: #ffffff;
       --accent-text: #0a0a0b;
       --header-bg: rgba(10, 10, 11, 0.78);
-      --glass-bg: rgba(26, 26, 32, 0.58);
-      --glass-pill: rgba(255, 255, 255, 0.13);
+      --glass-bg: rgba(24, 24, 30, 0.56);
+      --glass-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --glass-pill-active: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.12) 100%);
       --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-specular: rgba(255, 255, 255, 0.34);
+      --glass-specular: rgba(255, 255, 255, 0.42);
       --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
       --banner-bg: #151519;
       --banner-accent: rgba(255, 255, 255, 0.06);
@@ -44,9 +45,10 @@
       --accent-text: #ffffff;
       --header-bg: rgba(244, 244, 246, 0.8);
       --glass-bg: rgba(255, 255, 255, 0.62);
-      --glass-pill: rgba(17, 17, 19, 0.08);
-      --glass-border: rgba(255, 255, 255, 0.75);
-      --glass-specular: rgba(255, 255, 255, 0.95);
+      --glass-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(235, 235, 242, 0.68) 100%);
+      --glass-pill-active: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(228, 228, 238, 0.82) 100%);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-specular: rgba(255, 255, 255, 0.98);
       --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
       --banner-bg: #111113;
       --banner-accent: rgba(255, 255, 255, 0.08);
@@ -65,7 +67,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(96px + var(--safe-bottom));
+      padding-bottom: calc(98px + var(--safe-bottom));
       min-height: 100vh;
       overflow-x: hidden;
       transition: background 0.25s ease, color 0.25s ease;
@@ -649,7 +651,7 @@
     }
     .secondary-btn:active { transform: scale(0.98); }
 
-    /* === LIQUID GLASS НИЖНЕЕ МЕНЮ === */
+    /* === LIQUID GLASS НИЖНЕЕ МЕНЮ (iOS-style) === */
     .bottom-nav-wrap {
       position: fixed;
       left: 14px;
@@ -669,32 +671,88 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding: 5px;
-      border-radius: 28px;
+      border-radius: 30px;
       background: var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(195%);
-      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
       border: 1px solid var(--glass-border);
       box-shadow:
         inset 0 1px 0.5px var(--glass-specular),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.08),
         var(--glass-shadow);
-      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
+    /* Контейнер позиции капли */
     .nav-indicator {
       position: absolute;
       top: 5px;
       bottom: 5px;
       left: 5px;
       width: calc((100% - 10px) / 4);
-      border-radius: 22px;
-      background: var(--glass-pill);
-      box-shadow:
-        inset 0 1px 1px var(--glass-specular),
-        0 4px 12px rgba(0, 0, 0, 0.12);
-      transition: transform 0.42s cubic-bezier(0.32, 1.18, 0.52, 1);
       pointer-events: none;
       z-index: 0;
+      will-change: transform;
+      /* По умолчанию на компе: спокойное плавное переключение */
+      transition: transform 0.28s cubic-bezier(0.25, 0.85, 0.3, 1);
+    }
+
+    /* На телефоне: пружинистая траектория капли */
+    @media (hover: none) and (pointer: coarse) {
+      .nav-indicator {
+        transition: transform 0.48s cubic-bezier(0.24, 1.22, 0.4, 1);
+      }
+    }
+
+    .nav-indicator.dragging {
+      transition: none !important;
+    }
+
+    /* Сама стеклянная линза / капля */
+    .nav-blob {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      background: var(--glass-pill);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1.5px 1px var(--glass-specular),
+        inset 0 -1.5px 3px rgba(255, 255, 255, 0.1),
+        0 6px 18px rgba(0, 0, 0, 0.16);
+      position: relative;
+      overflow: hidden;
+      will-change: transform, filter;
+      transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1),
+                  box-shadow 0.24s ease,
+                  background 0.24s ease;
+    }
+
+    /* Блик внутри стеклянной капли */
+    .nav-blob::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(120% 75% at 50% 0%, rgba(255, 255, 255, 0.38) 0%, transparent 62%);
+      opacity: 0.7;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Состояние при удержании/перетаскивании пальцем на телефоне */
+    .nav-indicator.dragging .nav-blob {
+      background: var(--glass-pill-active);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow:
+        inset 0 2px 2px var(--glass-specular),
+        inset 0 -2px 5px rgba(255, 255, 255, 0.18),
+        0 10px 26px rgba(0, 0, 0, 0.28);
+      transition: transform 0.08s linear, box-shadow 0.16s ease;
+    }
+
+    .nav-indicator.dragging .nav-blob::before {
+      opacity: 1;
     }
 
     .nav-btn {
@@ -713,11 +771,29 @@
       font-weight: 600;
       letter-spacing: -0.1px;
       cursor: pointer;
-      transition: color 0.2s ease, transform 0.15s ease;
+      transition: color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1);
     }
 
-    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn svg {
+      transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
     .nav-btn.active { color: var(--text); }
+
+    @media (hover: none) and (pointer: coarse) {
+      .nav-btn.active svg {
+        transform: scale(1.08) translateY(-1px);
+      }
+      .nav-btn.pop svg {
+        animation: iconBounce 0.42s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+    }
+
+    @keyframes iconBounce {
+      0% { transform: scale(0.88); }
+      45% { transform: scale(1.18) translateY(-2px); }
+      100% { transform: scale(1.08) translateY(-1px); }
+    }
 
     .nav-badge {
       position: absolute;
@@ -895,7 +971,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(90px + var(--safe-bottom));
+      bottom: calc(92px + var(--safe-bottom));
       transform: translateX(-50%) translateY(16px);
       background: var(--accent);
       color: var(--accent-text);
@@ -1012,10 +1088,12 @@
 
   <!-- Liquid Glass Bottom Navigation -->
   <div class="bottom-nav-wrap">
-    <nav class="bottom-nav">
-      <div class="nav-indicator" id="navIndicator"></div>
+    <nav class="bottom-nav" id="bottomNav">
+      <div class="nav-indicator" id="navIndicator">
+        <div class="nav-blob" id="navBlob"></div>
+      </div>
 
-      <button class="nav-btn active" id="nav-catalog" onclick="switchTab('catalog', 0)">
+      <button class="nav-btn active" id="nav-catalog" data-tab="catalog" data-index="0" onclick="handleNavClick('catalog', 0)">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/>
           <rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/>
@@ -1023,7 +1101,7 @@
         <span>Каталог</span>
       </button>
 
-      <button class="nav-btn" id="nav-favorites" onclick="switchTab('favorites', 1)">
+      <button class="nav-btn" id="nav-favorites" data-tab="favorites" data-index="1" onclick="handleNavClick('favorites', 1)">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
         </svg>
@@ -1031,7 +1109,7 @@
         <span id="favBadge" class="nav-badge">0</span>
       </button>
 
-      <button class="nav-btn" id="nav-custom" onclick="switchTab('custom', 2)">
+      <button class="nav-btn" id="nav-custom" data-tab="custom" data-index="2" onclick="handleNavClick('custom', 2)">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
@@ -1039,7 +1117,7 @@
         <span>По ссылке</span>
       </button>
 
-      <button class="nav-btn" id="nav-cart" onclick="switchTab('cart', 3)">
+      <button class="nav-btn" id="nav-cart" data-tab="cart" data-index="3" onclick="handleNavClick('cart', 3)">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
           <path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
@@ -1088,6 +1166,7 @@
   <script>
     const MANAGER = "nSWAGn";
     const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRLqhE8ZOjyjj4wL_bNYvMNjPTg7cl7bEbV0Ru5fBDISyQJm7ueCmVbpqHd6nrJ-2o3GlHlVSbsEdjz/pub?gid=0&single=true&output=csv";
+    const TABS = ["catalog", "favorites", "custom", "cart"];
 
     const tg = window.Telegram?.WebApp || null;
     if (tg) {
@@ -1095,9 +1174,14 @@
       tg.expand();
     }
 
+    const isMobileTouch = () =>
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+      ("ontouchstart" in window && navigator.maxTouchPoints > 0);
+
     let products = [];
     let selectedCategory = "Все";
     let searchQuery = "";
+    let currentTabIndex = 0;
     let currentProduct = null;
     let currentSizeList = [];
     let selectedSize = "";
@@ -1111,12 +1195,156 @@
       try { tg?.HapticFeedback?.impactOccurred(style); } catch (_) {}
     }
 
+    function hapticSelection() {
+      try {
+        if (tg?.HapticFeedback?.selectionChanged) tg.HapticFeedback.selectionChanged();
+        else tg?.HapticFeedback?.impactOccurred("light");
+      } catch (_) {}
+    }
+
     function showToast(text) {
       const el = document.getElementById("toast");
       el.textContent = text;
       el.classList.add("show");
       clearTimeout(window._toastT);
       window._toastT = setTimeout(() => el.classList.remove("show"), 1700);
+    }
+
+    // === LIQUID GLASS PHYSICS ДЛЯ ТЕЛЕФОНОВ ===
+    const bottomNav = document.getElementById("bottomNav");
+    const navIndicator = document.getElementById("navIndicator");
+    const navBlob = document.getElementById("navBlob");
+
+    let suppressNextClick = false;
+    let dragState = {
+      active: false,
+      moved: false,
+      startX: 0,
+      lastX: 0,
+      lastTime: 0,
+      hoverIndex: 0
+    };
+
+    function animateLiquidJump(distance) {
+      if (!isMobileTouch() || !navBlob.animate || distance === 0) return;
+      const stretchX = Math.min(1.16 + distance * 0.11, 1.42);
+      const squashY = Math.max(0.88 - distance * 0.03, 0.78);
+
+      navBlob.animate([
+        { transform: "scale(1, 1)", filter: "brightness(1)" },
+        { transform: `scale(${stretchX}, ${squashY})`, filter: "brightness(1.22)", offset: 0.36 },
+        { transform: "scale(0.94, 1.07)", filter: "brightness(1.06)", offset: 0.74 },
+        { transform: "scale(1, 1)", filter: "brightness(1)" }
+      ], {
+        duration: 480,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+      });
+    }
+
+    function setActiveNavVisual(index) {
+      document.querySelectorAll(".nav-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+    }
+
+    function initLiquidTouchNav() {
+      bottomNav.addEventListener("touchstart", e => {
+        if (!isMobileTouch() || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        dragState.active = true;
+        dragState.moved = false;
+        dragState.startX = touch.clientX;
+        dragState.lastX = touch.clientX;
+        dragState.lastTime = performance.now();
+        dragState.hoverIndex = currentTabIndex;
+      }, { passive: true });
+
+      bottomNav.addEventListener("touchmove", e => {
+        if (!dragState.active || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - dragState.startX;
+
+        if (!dragState.moved && Math.abs(dx) < 8) return;
+
+        if (!dragState.moved) {
+          dragState.moved = true;
+          navIndicator.classList.add("dragging");
+          haptic("light");
+        }
+
+        e.preventDefault();
+
+        const rect = bottomNav.getBoundingClientRect();
+        const pad = 5;
+        const innerW = rect.width - pad * 2;
+        const tabW = innerW / 4;
+
+        let rawX = touch.clientX - rect.left - pad - tabW / 2;
+        const minX = 0;
+        const maxX = innerW - tabW;
+
+        // Мягкое резиновое сопротивление по краям, как на iPhone
+        let clampedX = rawX;
+        if (rawX < minX) clampedX = rawX * 0.22;
+        else if (rawX > maxX) clampedX = maxX + (rawX - maxX) * 0.22;
+
+        const now = performance.now();
+        const dt = Math.max(now - dragState.lastTime, 8);
+        const vx = (touch.clientX - dragState.lastX) / dt; // px/ms
+        dragState.lastX = touch.clientX;
+        dragState.lastTime = now;
+
+        const speed = Math.min(Math.abs(vx), 1.8);
+        const scaleX = 1.07 + speed * 0.16;
+        const scaleY = 1.1 - speed * 0.09;
+
+        navIndicator.style.transform = `translate3d(${clampedX}px, 0, 0)`;
+        navBlob.style.transform = `scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+
+        const newHover = Math.max(0, Math.min(3, Math.round(rawX / tabW)));
+        if (newHover !== dragState.hoverIndex) {
+          dragState.hoverIndex = newHover;
+          hapticSelection();
+          setActiveNavVisual(newHover);
+        }
+      }, { passive: false });
+
+      const endDrag = () => {
+        if (!dragState.active) return;
+        const wasMoved = dragState.moved;
+        const targetIndex = dragState.hoverIndex;
+        dragState.active = false;
+        dragState.moved = false;
+
+        if (!wasMoved) return;
+
+        suppressNextClick = true;
+        setTimeout(() => { suppressNextClick = false; }, 120);
+
+        navIndicator.classList.remove("dragging");
+        navBlob.style.transform = "";
+
+        if (navBlob.animate) {
+          navBlob.animate([
+            { transform: "scale(1.08, 1.1)" },
+            { transform: "scale(0.94, 1.05)", offset: 0.45 },
+            { transform: "scale(1, 1)" }
+          ], {
+            duration: 360,
+            easing: "cubic-bezier(0.22, 1.25, 0.36, 1)"
+          });
+        }
+
+        switchTab(TABS[targetIndex], targetIndex, false);
+      };
+
+      bottomNav.addEventListener("touchend", endDrag, { passive: true });
+      bottomNav.addEventListener("touchcancel", endDrag, { passive: true });
+    }
+
+    function handleNavClick(tab, index) {
+      if (suppressNextClick) return;
+      switchTab(tab, index, true);
     }
 
     // Тема
@@ -1143,15 +1371,10 @@
     }
 
     // Снег и гирлянда
-    let snowRaf = null;
     function applySnowState() {
-      const canvas = document.getElementById("snowCanvas");
-      const garland = document.getElementById("garland");
-      const btn = document.getElementById("snowToggle");
-
-      canvas.classList.toggle("off", !snowEnabled);
-      garland.classList.toggle("off", !snowEnabled);
-      btn.classList.toggle("active", snowEnabled);
+      document.getElementById("snowCanvas").classList.toggle("off", !snowEnabled);
+      document.getElementById("garland").classList.toggle("off", !snowEnabled);
+      document.getElementById("snowToggle").classList.toggle("active", snowEnabled);
       localStorage.setItem("dropstore_snow", snowEnabled ? "on" : "off");
     }
 
@@ -1209,7 +1432,7 @@
             if (f.x < 0) f.x = w;
           }
         }
-        snowRaf = requestAnimationFrame(loop);
+        requestAnimationFrame(loop);
       }
       loop();
     }
@@ -1570,15 +1793,26 @@
       saveCart();
     }
 
-    function switchTab(tab, index) {
+    function switchTab(tab, index, withJumpAnim = true) {
+      const distance = Math.abs(index - currentTabIndex);
+      currentTabIndex = index;
+
       haptic("light");
-      document.getElementById("navIndicator").style.transform = `translateX(${index * 100}%)`;
+      navIndicator.style.transform = `translate3d(${index * 100}%, 0, 0)`;
+
+      if (withJumpAnim) animateLiquidJump(distance);
 
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById("view-" + tab).classList.add("active");
 
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("nav-" + tab).classList.add("active");
+      setActiveNavVisual(index);
+
+      if (isMobileTouch()) {
+        const activeBtn = document.getElementById("nav-" + tab);
+        activeBtn.classList.remove("pop");
+        void activeBtn.offsetWidth;
+        activeBtn.classList.add("pop");
+      }
 
       document.getElementById("searchBarWrap").style.display = tab === "catalog" ? "block" : "none";
 
@@ -1639,6 +1873,7 @@
     initGarland();
     applySnowState();
     initSnow();
+    initLiquidTouchNav();
     renderCart();
     loadProducts();
   </script>
